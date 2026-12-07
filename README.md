@@ -24,6 +24,10 @@ This repository contains the following add-ons:
 
   Flash FW to ZigStar SiliconLabs EFR32 based Coordinators
 
+- **[ZigStar Zigpy CLI Tools](https://github.com/mercenaruss/zigstar_addons/tree/main/zigstar-zigpy-cli-tools/README.md)**
+
+  Back up, restore and inspect Zigbee coordinators (adapted from TubesZB)
+
 ## Installation
 
 Adding this add-ons repository to your Home Assistant instance is pretty easy. In the

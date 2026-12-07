@@ -137,7 +137,7 @@ jobs:
           load: ${{ github.event_name == 'pull_request' }}
           cosign: ${{ github.event_name == 'push' }}
 
-      - name: Check that the flasher starts
+      - name: Check that the tool starts
         if: github.event_name == 'pull_request'
         env:
           ADDON: ${{ matrix.addon }}
@@ -146,6 +146,7 @@ jobs:
           case "${ADDON}" in
             *cc2652*) command=(cc1352-flasher.py --version) ;;
             *silabs*) command=(universal-silabs-flasher --help) ;;
+            *zigpy*) command=(zigpy radio znp /dev/null backup --help) ;;
             *)
               echo "::error::No smoke test defined for ${ADDON}"
               exit 1

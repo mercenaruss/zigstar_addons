@@ -1,0 +1,93 @@
+#!/usr/bin/with-contenv bashio
+# ==============================================================================
+# Start zigpy-cli-up
+# Adapted from the TubesZB Zigpy-CLI Tools add-on, see NOTICE.md
+# ==============================================================================
+
+set -e
+
+declare device
+declare action
+declare radio_type
+declare baudrate
+declare backup_filename=""
+declare exit_status
+declare -a global_args=()
+
+readonly BACKUP_DIR="/share/zigstar-zigpy-cli-tools"
+
+function cleanup() {
+    exit_status=$?
+    bashio::log.info "zigpy-cli-up script exited with code ${exit_status}"
+    echo "${exit_status}" > /run/s6-linux-init-container-results/exitcode
+
+    /run/s6/basedir/bin/halt
+}
+trap cleanup EXIT
+
+function fail() {
+    bashio::log.error "$1"
+    exit 1
+}
+
+action=$(bashio::config 'action')
+radio_type=$(bashio::config 'radio_type')
+baudrate=$(bashio::config 'baudrate')
+
+if bashio::config.true 'usb_mode'; then
+    bashio::config.has_value 'device' || fail "Select the serial device, or disable usb_mode"
+    device=$(bashio::config 'device')
+else
+    bashio::config.has_value 'network_device' || fail "Enter network_device as IP_ADDRESS:PORT, or enable usb_mode"
+    device="socket://$(bashio::config 'network_device')"
+fi
+
+if bashio::config.has_value 'backup_filename'; then
+    backup_filename=$(bashio::config 'backup_filename')
+    # Keep backups inside BACKUP_DIR
+    [[ "${backup_filename}" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]*$ ]] \
+        || fail "Invalid backup_filename '${backup_filename}': use letters, digits, dot, dash and underscore"
+fi
+
+# These actions overwrite or erase the network stored on the coordinator
+case "${action}" in
+    form | reset | restore)
+        bashio::config.true 'confirm_destructive' \
+            || fail "'${action}' replaces the network on the coordinator. Enable confirm_destructive to run it"
+        ;;
+esac
+
+if bashio::config.true 'verbose'; then
+    global_args=(-v -v)
+fi
+
+mkdir -p "${BACKUP_DIR}"
+
+declare -a action_args=("${action}")
+case "${action}" in
+    backup)
+        if [ -z "${backup_filename}" ]; then
+            backup_filename="backup-$(date +%Y%m%d-%H%M%S).json"
+        fi
+        [ ! -e "${BACKUP_DIR}/${backup_filename}" ] \
+            || fail "${BACKUP_DIR}/${backup_filename} already exists, choose another backup_filename"
+        action_args+=("${BACKUP_DIR}/${backup_filename}")
+        ;;
+    restore)
+        [ -n "${backup_filename}" ] || fail "Set backup_filename to the backup to restore"
+        [ -f "${BACKUP_DIR}/${backup_filename}" ] || fail "Backup not found: ${BACKUP_DIR}/${backup_filename}"
+        action_args+=("${BACKUP_DIR}/${backup_filename}")
+        ;;
+    info | energy-scan | form | reset) ;;
+    *)
+        fail "Unknown action '${action}'"
+        ;;
+esac
+
+bashio::log.info "Running '${action}' with radio ${radio_type} on ${device}"
+zigpy "${global_args[@]}" radio --baudrate "${baudrate}" "${radio_type}" "${device}" "${action_args[@]}"
+
+if [ "${action}" = "backup" ]; then
+    bashio::log.info "Backup saved to ${BACKUP_DIR}/${backup_filename}"
+fi
+bashio::log.info "Action complete"
