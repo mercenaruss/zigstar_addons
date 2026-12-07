@@ -2,7 +2,7 @@
 
 ## 0.6.0
 
-- Add `detect_only`: report the connected chip type without erasing or flashing anything
+- Add `detect_only`: report the connected chip type without erasing or flashing anything. Sonoff USB dongles are recognised automatically in this mode
 
 ## 0.5.1
 

@@ -63,18 +63,12 @@ def read_register(cmd, address):
     return int.from_bytes(bytes(data), "little")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-p", "--port", required=True)
-    parser.add_argument("-b", "--baud", type=int)
-    parser.add_argument("--bootloader-sonoff-usb", action="store_true")
-    args = parser.parse_args()
-
-    flasher = load_flasher()
+def probe(flasher, port, baud, sonoff):
+    """Enter the bootloader and return the two identification registers."""
     cmd = flasher.CommandInterface()
-    cmd.open(args.port, args.baud or flasher.DEFAULT_BAUD)
+    cmd.open(port, baud)
     try:
-        cmd.invoke_bootloader(False, False, args.bootloader_sonoff_usb)
+        cmd.invoke_bootloader(False, False, sonoff)
         if not cmd.sendSynch():
             raise RuntimeError("No answer from the bootloader")
         device_id = read_register(cmd, FCFG1_ICEPICK_DEVICE_ID)
@@ -82,6 +76,34 @@ def main():
         cmd.cmdReset()
     finally:
         cmd.close()
+    return device_id, user_id
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-p", "--port", required=True)
+    parser.add_argument("-b", "--baud", type=int)
+    args = parser.parse_args()
+
+    flasher = load_flasher()
+    baud = args.baud or flasher.DEFAULT_BAUD
+
+    # USB adapters differ in how DTR/RTS enter the bootloader, so try the
+    # standard sequence and then the Sonoff one. Network ports have no such lines.
+    sequences = [("standard", False)]
+    if not args.port.startswith("socket://"):
+        sequences.append(("Sonoff USB", True))
+
+    for name, sonoff in sequences:
+        try:
+            device_id, user_id = probe(flasher, args.port, baud, sonoff)
+            break
+        except Exception as err:
+            if (name, sonoff) == sequences[-1]:
+                raise
+            print("The %s bootloader sequence did not work: %s" % (name, err))
+    if len(sequences) > 1:
+        print("Bootloader sequence: %s" % name)
 
     wafer_id = (device_id >> 12) & 0xFFFF
     chip = decode(wafer_id, user_id)

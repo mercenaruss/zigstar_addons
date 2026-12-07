@@ -117,9 +117,6 @@ function detect_chip() {
     if bashio::config.has_value 'baudrate'; then
         args+=(-b "$(bashio::config 'baudrate')")
     fi
-    if bashio::config.true 'sonoff'; then
-        args+=(--bootloader-sonoff-usb)
-    fi
 
     bashio::log.info "Detecting the chip on ${device}, nothing will be erased or written"
     zigstar-chip-detect "${args[@]}" || status=$?
