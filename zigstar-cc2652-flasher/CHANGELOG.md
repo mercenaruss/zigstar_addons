@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Add `detect_only`: report the connected chip type without erasing or flashing anything
+
 ## 0.5.1
 
 - Fix the "other" (Ebyte) firmware option, whose download link no longer existed; it now flashes build 20250321 with a checksum

@@ -1,5 +1,5 @@
 ---
-version: 0.5.1
+version: 0.6.0
 slug: zigstar-cc2652p-flasher
 name: ZigStar TI CC2652P/P7 FW Flasher
 description: ZigStar TI CC2652P/P7 firmware flasher add-on
@@ -12,6 +12,7 @@ image: "ghcr.io/mercenaruss/{arch}-addon-zigstar-cc2652-flasher"
 init: false
 options:
   usb_mode: false
+  detect_only: false
   sonoff: false
   launchpad_fw: false
   cc1352p7_fw: false
@@ -24,6 +25,7 @@ schema:
   device: device(subsystem=tty)?
   network_device: str?
   usb_mode: bool?
+  detect_only: bool?
   sonoff: bool
   launchpad_fw: bool
   cc1352p7_fw: bool

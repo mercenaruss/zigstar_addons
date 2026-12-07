@@ -9,6 +9,9 @@ configuration:
   usb_mode:
     name: Мережа/USB
     description: Увімкнути режим прошивки USB-пристрою замість мережевого (треба актививувати режим bootloader, утримуючи кнопку BSL при підключенні до USB).
+  detect_only:
+    name: Лише визначити чип
+    description: Визначити та показати тип чипа без стирання та прошивки
   sonoff:
     name: Координатор Sonoff USB ZBDongle P
     description: Увімкнути режим прошивки  Sonoff USB ZBDongle P, не підходить для Sonoff USB ZBDongle E

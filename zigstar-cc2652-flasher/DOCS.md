@@ -60,6 +60,7 @@ Add-on configuration:
 | trigger_bsl             | Trigger bootloader mode on network devices    |
 | launchpad_fw / cc1352p7_fw / other_fw | Flash the matching coordinator firmware |
 | cc1352p7_router_fw      | Flash the CC1352P7 router firmware            |
+| detect_only             | Only report the chip type, nothing is flashed |
 | firmware_url (optional) | Custom URL to flash firmware from             |
 
 ## Support
