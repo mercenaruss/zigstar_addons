@@ -17,11 +17,8 @@ This repository contains the following add-ons:
 
 - **[ZigStar TI CC2652 FW Flasher](https://github.com/mercenaruss/zigstar_addons/tree/main/zigstar-cc2652-flasher/README.md)**
 
-  Flash FW to ZigStar TI CC2652 based Coordinators
-
-- **[ZigStar TI CC2652P7 FW Flasher](https://github.com/mercenaruss/zigstar_addons/tree/main/zigstar-cc2652p7-flasher/README.md)**
-
-  Flash FW to ZigStar TI CC2652P7 based Coordinators (UZG-01 v0.2 and up)
+  Flash FW to ZigStar TI CC2652 and CC1352P7 based Coordinators, including UZG-01.
+  It replaces the former separate CC2652P7 flasher: if you used that one, uninstall it and install this add-on.
 
 - **[ZigStar Silicon Labs FW Flasher](https://github.com/mercenaruss/zigstar_addons/tree/main/zigstar-silabs-flasher/README.md)**
 

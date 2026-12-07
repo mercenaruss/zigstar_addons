@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- Add CC1352P7 router firmware toggle. This add-on replaces the separate "ZigStar TI CC2652P7 FW Flasher", which has been removed
+
 ## 0.4.4
 
 - Replace deprecated `bashio::addon.*` calls

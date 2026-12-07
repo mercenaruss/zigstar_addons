@@ -1,5 +1,5 @@
 ---
-version: 0.4.4
+version: 0.5.0
 slug: zigstar-cc2652p-flasher
 name: ZigStar TI CC2652P/P7 FW Flasher
 description: ZigStar TI CC2652P/P7 firmware flasher add-on
@@ -15,6 +15,7 @@ options:
   sonoff: false
   launchpad_fw: false
   cc1352p7_fw: false
+  cc1352p7_router_fw: false
   other_fw: false
   firmware_url: ""
   trigger_bsl: false
@@ -26,6 +27,7 @@ schema:
   sonoff: bool
   launchpad_fw: bool
   cc1352p7_fw: bool
+  cc1352p7_router_fw: bool?
   other_fw: bool
   firmware_url: str?
   trigger_bsl: bool?

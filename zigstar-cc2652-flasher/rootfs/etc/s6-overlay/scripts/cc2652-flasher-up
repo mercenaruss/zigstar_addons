@@ -114,6 +114,9 @@ if bashio::config.true 'launchpad_fw'; then
 elif bashio::config.true 'cc1352p7_fw'; then
     firmware_url="${TUBESZB_BASE}/CC1352P7_coordinator_20250321.zip"
     firmware_sha256="${CC1352P7_SHA256}"
+elif bashio::config.true 'cc1352p7_router_fw'; then
+    firmware_url="https://github.com/mercenaruss/zigstar_gateways/raw/00ddb35e4cfd36ea69d3b93201f4a99546fab4e2/files/Firmware/CC1352P7_Router.zip"
+    firmware_sha256="e8932335cd716d78a9f57b87fe3786b4f52746f1a512847a9e2ac1583cc47517"
 elif bashio::config.true 'other_fw'; then
     firmware_url="${KOENKK_BASE}/CC1352P2_CC2652P_other_coordinator_20240710.zip"
 else
