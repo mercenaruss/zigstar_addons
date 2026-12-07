@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Fix the add-on crashing on start with `No module named 'serial_asyncio'` (broken in 0.1.2 and 0.1.3)
+- Pin the Python dependencies and return to Python 3.13
+- Replace deprecated `bashio::addon.*` calls
+
 ## 0.1.3
 
 - Move base image to Python 3.15

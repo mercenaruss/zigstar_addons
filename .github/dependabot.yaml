@@ -21,15 +21,33 @@ updates:
     schedule:
       interval: weekly
       time: "06:00"
+    ignore:
+      # A new Python version needs manual testing of the pinned dependencies
+      - dependency-name: "home-assistant/base-python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "docker"
     directory: "/zigstar-cc2652p7-flasher"
     schedule:
       interval: weekly
       time: "06:00"
+    ignore:
+      # A new Python version needs manual testing of the pinned dependencies
+      - dependency-name: "home-assistant/base-python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "docker"
     directory: "/zigstar-silabs-flasher"
     schedule:
       interval: weekly
       time: "06:00"
+    ignore:
+      # A new Python version needs manual testing of the pinned dependencies
+      - dependency-name: "home-assistant/base-python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
