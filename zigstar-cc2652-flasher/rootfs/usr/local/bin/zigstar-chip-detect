@@ -1,0 +1,124 @@
+#!/usr/local/bin/python3
+"""Identify a TI CC13xx/CC26xx radio through its serial bootloader.
+
+Only reads two factory registers and resets the chip: nothing is erased or
+written. Decoding follows ChipInfo_GetChipType() from TI's driverlib.
+"""
+import argparse
+import importlib.util
+import shutil
+import sys
+
+FCFG1_USER_ID = 0x50001294
+FCFG1_ICEPICK_DEVICE_ID = 0x50001318
+
+WAFER_CC13X2_CC26X2 = 0xBB41
+WAFER_CC13X2X7_CC26X2X7 = 0xBB77
+
+# Z-Stack build name published for each chip, None when there is none
+BUILDS = {
+    "CC1352P": "CC1352P2_CC2652P_<launchpad|other>",
+    "CC2652P": "CC1352P2_CC2652P_<launchpad|other>",
+    "CC2652R": "CC2652R",
+    "CC2652RB": "CC2652RB",
+    "CC1352P7": "CC1352P7",
+    "CC2652R7": "CC2652R7",
+}
+
+
+def decode(wafer_id, user_id):
+    """Return the chip name, or None if it is not recognised."""
+    protocol = (user_id >> 12) & 0xF
+    cc13 = bool(user_id & (1 << 23))
+    high_power = bool(user_id & (1 << 25))
+    resonator = bool(user_id & (1 << 24))
+
+    if protocol != 0xF:
+        return None
+    if wafer_id == WAFER_CC13X2_CC26X2:
+        if cc13:
+            return "CC1352P" if high_power else "CC1352R"
+        if resonator:
+            return "CC2652PB" if high_power else "CC2652RB"
+        return "CC2652P" if high_power else "CC2652R"
+    if wafer_id == WAFER_CC13X2X7_CC26X2X7:
+        prefix = "CC1352" if cc13 else "CC2652"
+        return prefix + ("P7" if high_power else "R7")
+    return None
+
+
+def load_flasher():
+    path = shutil.which("cc1352-flasher.py")
+    spec = importlib.util.spec_from_file_location("cc1352_flasher", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.QUIET = 0
+    return module
+
+
+def read_register(cmd, address):
+    data = cmd.cmdMemReadCC26xx(address)
+    if data is None or len(data) != 4:
+        raise RuntimeError("Could not read register 0x%08X" % address)
+    return int.from_bytes(bytes(data), "little")
+
+
+def probe(flasher, port, baud, sonoff):
+    """Enter the bootloader and return the two identification registers."""
+    cmd = flasher.CommandInterface()
+    cmd.open(port, baud)
+    try:
+        cmd.invoke_bootloader(False, False, sonoff)
+        if not cmd.sendSynch():
+            raise RuntimeError("No answer from the bootloader")
+        device_id = read_register(cmd, FCFG1_ICEPICK_DEVICE_ID)
+        user_id = read_register(cmd, FCFG1_USER_ID)
+        cmd.cmdReset()
+    finally:
+        cmd.close()
+    return device_id, user_id
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("-p", "--port", required=True)
+    parser.add_argument("-b", "--baud", type=int)
+    args = parser.parse_args()
+
+    flasher = load_flasher()
+    baud = args.baud or flasher.DEFAULT_BAUD
+
+    # USB adapters differ in how DTR/RTS enter the bootloader, so try the
+    # standard sequence and then the Sonoff one. Network ports have no such lines.
+    sequences = [("standard", False)]
+    if not args.port.startswith("socket://"):
+        sequences.append(("Sonoff USB", True))
+
+    for name, sonoff in sequences:
+        try:
+            device_id, user_id = probe(flasher, args.port, baud, sonoff)
+            break
+        except Exception as err:
+            if (name, sonoff) == sequences[-1]:
+                raise
+            print("The %s bootloader sequence did not work: %s" % (name, err))
+    if len(sequences) > 1:
+        print("Bootloader sequence: %s" % name)
+
+    wafer_id = (device_id >> 12) & 0xFFFF
+    chip = decode(wafer_id, user_id)
+    print("Registers: wafer_id=0x%04X user_id=0x%08X" % (wafer_id, user_id))
+    if chip is None:
+        print("Chip: not recognised")
+        return 1
+    print("Chip: %s" % chip)
+    print("Matching Z-Stack build: %s" % (BUILDS.get(chip) or "none published"))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as err:  # report a short message instead of a traceback
+        print("ERROR: %s" % err)
+        sys.exit(1)

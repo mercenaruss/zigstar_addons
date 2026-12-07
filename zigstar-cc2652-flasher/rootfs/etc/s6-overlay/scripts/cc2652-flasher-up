@@ -94,6 +94,36 @@ function trigger_bootloader() {
     fi
 }
 
+# Take an XZG coordinator out of bootloader mode
+function restart_xzg_chip() {
+    [[ "${xzg_device}" == "true" ]] || return 0
+
+    bashio::log.info "Restarting the Zigbee chip"
+    if ! curl --silent --fail --max-time 10 "http://${network_device_url}/cmdZigRST" > /dev/null; then
+        bashio::log.warning "Could not restart the Zigbee chip, restart the coordinator manually"
+    fi
+}
+
+# Read the chip type without erasing or writing anything
+function detect_chip() {
+    local status=0
+    local -a args=(-p "${device}")
+
+    if bashio::config.true 'trigger_bsl'; then
+        bashio::log.info "Triggering Bootloader mode on ${network_device_url}"
+        trigger_bootloader
+        sleep 5s
+    fi
+    if bashio::config.has_value 'baudrate'; then
+        args+=(-b "$(bashio::config 'baudrate')")
+    fi
+
+    bashio::log.info "Detecting the chip on ${device}, nothing will be erased or written"
+    zigstar-chip-detect "${args[@]}" || status=$?
+    restart_xzg_chip
+    return "${status}"
+}
+
 network_device=$(bashio::config 'network_device')
 # Strip the ":PORT" suffix to obtain the host
 network_device_url="${network_device%:*}"
@@ -102,6 +132,11 @@ if bashio::config.true 'usb_mode'; then
     device=$(bashio::config 'device')
 else
     device="socket://${network_device}"
+fi
+
+if bashio::config.true 'detect_only'; then
+    detect_chip
+    exit 0
 fi
 
 # Firmware choice: the first enabled built-in option wins, else the custom URL
@@ -151,10 +186,4 @@ else
     cc1352-flasher.py -p "${device}" -evw "${baud_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex"
 fi
 
-# Take an XZG coordinator out of bootloader mode after a successful flash
-if [[ "${xzg_device}" == "true" ]]; then
-    bashio::log.info "Restarting the Zigbee chip"
-    if ! curl --silent --fail --max-time 10 "http://${network_device_url}/cmdZigRST" > /dev/null; then
-        bashio::log.warning "Could not restart the Zigbee chip, restart the coordinator manually"
-    fi
-fi
+restart_xzg_chip
