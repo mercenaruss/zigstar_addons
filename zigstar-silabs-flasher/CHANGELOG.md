@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Move base image to Python 3.15
+
 ## 0.1.2
 
 - Download firmware with `curl --fail`, retries and timeouts over HTTPS only; exit with an error instead of reporting success when it fails
