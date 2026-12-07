@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Replace deprecated `bashio::addon.*` calls
+
 ## 0.4.3
 
 - Move base image to Python 3.15

@@ -1,7 +1,7 @@
 name: Builder
 
 env:
-  MONITORED_FILES: "config.yaml Dockerfile rootfs"
+  MONITORED_FILES: "config.yaml Dockerfile constraints.txt rootfs"
 
 permissions:
   contents: read
@@ -133,4 +133,22 @@ jobs:
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
           # Only publish and sign from pushes to main; pull requests just build
           push: ${{ github.event_name == 'push' }}
+          # Pull requests load the image locally for the smoke test below
+          load: ${{ github.event_name == 'pull_request' }}
           cosign: ${{ github.event_name == 'push' }}
+
+      - name: Check that the flasher starts
+        if: github.event_name == 'pull_request'
+        env:
+          ADDON: ${{ matrix.addon }}
+          IMAGE: ${{ matrix.image }}:${{ steps.version.outputs.version }}
+        run: |
+          case "${ADDON}" in
+            *cc2652*) command=(cc1352-flasher.py --version) ;;
+            *silabs*) command=(universal-silabs-flasher --help) ;;
+            *)
+              echo "::error::No smoke test defined for ${ADDON}"
+              exit 1
+              ;;
+          esac
+          docker run --rm --entrypoint "${command[0]}" "${IMAGE}" "${command[@]:1}"
