@@ -13,17 +13,17 @@ configuration:
     name: Координатор Sonoff USB ZBDongle P
     description: Включить режим прошивки Sonoff USB ZBDongle P, не подходит для Sonoff USB ZBDongle E
   launchpad_fw:
-    name: Актуальная прошивка Koenkk - CC1352P2_CC2652P_launchpad_*.zip
-    description: Будет загружена и установлена последняя прошивка Koenkk, CC1352P2_CC2652P_launchpad_*.zip
+    name: Координатор 20250321 - CC1352P2/CC2652P launchpad
+    description: Прошить Z-Stack coordinator сборки 20250321. Для Sonoff, ZigStar LAN GW и Stick
   cc1352p7_fw:
-    name: Актуальная прошивка Koenkk - CC1352P7_coordinator_*.zip
-    description: Будет загружена и установлена последняя прошивка Koenkk,CC1352P7_coordinator_*.zip. UZG-01 v0.2+!
+    name: Координатор 20250321 - CC1352P7
+    description: Прошить Z-Stack coordinator сборки 20250321. Для UZG-01 v0.2 и выше
   cc1352p7_router_fw:
-    name: Прошивка Router - CC1352P7
-    description: Будет загружена и установлена прошивка Router для CC1352P7 (UZG-01 v0.2+)
+    name: Router (сборка 2023-12-01) - CC1352P7
+    description: Прошить прошивку Router для CC1352P7 (UZG-01 v0.2 и выше)
   other_fw:
-    name: Актуальная прошивка Koenkk - CC1352P2_CC2652P_other_*.zip
-    description: Будет загружена и установлена последняя прошивка Koenkk,CC1352P2_CC2652P_other_*.zip. Ebyte
+    name: Координатор 20250321 - CC1352P2/CC2652P other
+    description: Прошить Z-Stack coordinator сборки 20250321. Для донглов на модулях Ebyte
   firmware_url:
     name: Выбрать URL файла прошивки
     description: URL для другого варианта прошивки для вашего координатора. Убедитесь что это прямая ссылка raw на GitHub.

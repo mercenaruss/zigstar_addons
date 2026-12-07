@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Fix the "other" (Ebyte) firmware option, whose download link no longer existed; it now flashes build 20250321 with a checksum
+- Fix dead example links in the documentation
+- Show the firmware build date in the option names
+
 ## 0.5.0
 
 - Add CC1352P7 router firmware toggle. This add-on replaces the separate "ZigStar TI CC2652P7 FW Flasher", which has been removed

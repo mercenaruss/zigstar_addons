@@ -16,11 +16,8 @@ declare workdir
 declare xzg_device="false"
 declare exit_status
 
-# Firmware hosted in the TubesZB add-on repository, pinned to a commit
-readonly TUBESZB_BASE="https://github.com/tube0013/tubeszb_addons/raw/49776c3fd40efae08df890a2e468f8779181352c/tzb-cc2652-flasher/firmware"
-readonly LAUNCHPAD_SHA256="66f5d3d20c2ca5375133da6a47b959525e39d707736a4d1b01b44bd95b04273a"
-readonly CC1352P7_SHA256="07c26a917c9702d6a42a74c706141f51ae720e67d5140bd662bcbb9875e1a047"
-readonly KOENKK_BASE="https://github.com/Koenkk/Z-Stack-firmware/raw/refs/heads/master/coordinator/Z-Stack_3.x.0/bin"
+# Built-in firmware options with their checksums and download URLs
+readonly FIRMWARE_LIST="/etc/zigstar/firmware.list"
 
 workdir=$(mktemp -d)
 
@@ -107,19 +104,18 @@ else
     device="socket://${network_device}"
 fi
 
-# Firmware choice
-if bashio::config.true 'launchpad_fw'; then
-    firmware_url="${TUBESZB_BASE}/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip"
-    firmware_sha256="${LAUNCHPAD_SHA256}"
-elif bashio::config.true 'cc1352p7_fw'; then
-    firmware_url="${TUBESZB_BASE}/CC1352P7_coordinator_20250321.zip"
-    firmware_sha256="${CC1352P7_SHA256}"
-elif bashio::config.true 'cc1352p7_router_fw'; then
-    firmware_url="https://github.com/mercenaruss/zigstar_gateways/raw/00ddb35e4cfd36ea69d3b93201f4a99546fab4e2/files/Firmware/CC1352P7_Router.zip"
-    firmware_sha256="e8932335cd716d78a9f57b87fe3786b4f52746f1a512847a9e2ac1583cc47517"
-elif bashio::config.true 'other_fw'; then
-    firmware_url="${KOENKK_BASE}/CC1352P2_CC2652P_other_coordinator_20240710.zip"
-else
+# Firmware choice: the first enabled built-in option wins, else the custom URL
+firmware_url=""
+while read -r option sha256 url; do
+    [[ -z "${option}" || "${option}" == \#* ]] && continue
+    if bashio::config.true "${option}"; then
+        firmware_sha256="${sha256}"
+        firmware_url="${url}"
+        break
+    fi
+done < "${FIRMWARE_LIST}"
+
+if [ -z "${firmware_url}" ]; then
     firmware_url=$(bashio::config 'firmware_url')
 fi
 

@@ -1,0 +1,6 @@
+# Built-in firmware: <add-on option> <sha256 of the zip> <url>
+# Checked weekly by .github/workflows/firmware.yaml
+launchpad_fw 66f5d3d20c2ca5375133da6a47b959525e39d707736a4d1b01b44bd95b04273a https://github.com/tube0013/tubeszb_addons/raw/49776c3fd40efae08df890a2e468f8779181352c/tzb-cc2652-flasher/firmware/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip
+cc1352p7_fw 07c26a917c9702d6a42a74c706141f51ae720e67d5140bd662bcbb9875e1a047 https://github.com/tube0013/tubeszb_addons/raw/49776c3fd40efae08df890a2e468f8779181352c/tzb-cc2652-flasher/firmware/CC1352P7_coordinator_20250321.zip
+cc1352p7_router_fw e8932335cd716d78a9f57b87fe3786b4f52746f1a512847a9e2ac1583cc47517 https://github.com/mercenaruss/zigstar_gateways/raw/00ddb35e4cfd36ea69d3b93201f4a99546fab4e2/files/Firmware/CC1352P7_Router.zip
+other_fw 2b21870d10c18e7ea4c117ed36d49b95abc2c18eb3a810c9328d57dd2a96f290 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_other_coordinator_20250321.zip
