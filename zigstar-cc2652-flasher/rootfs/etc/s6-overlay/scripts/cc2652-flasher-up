@@ -6,17 +6,22 @@
 set -e
 
 declare device
-declare network_device
-declare network_device_url
-declare firmware_url
-declare firmware_sha256=""
+declare network_device=""
+declare network_device_url=""
+declare connection
+declare firmware_type
+declare board_layout
+declare custom_url=""
 declare ieee
 declare ieee_log_suffix=""
 declare workdir
 declare xzg_device="false"
+declare esphome_button="false"
+declare chip=""
+declare sequence="standard"
 declare exit_status
 
-# Built-in firmware options with their checksums and download URLs
+# Built-in firmware builds with their checksums and download URLs
 readonly FIRMWARE_LIST="/etc/zigstar/firmware.list"
 
 workdir=$(mktemp -d)
@@ -31,37 +36,56 @@ function cleanup() {
 }
 trap cleanup EXIT
 
+function fail() {
+    bashio::log.error "$1"
+    exit 1
+}
+
 # Download a firmware zip and extract it to ${workdir}/firmware.hex
 function fetch_firmware() {
     local url="$1"
     local sha256="${2:-}"
 
-    if [ -z "${url}" ]; then
-        bashio::log.error "No firmware selected and no firmware URL provided"
-        exit 1
-    fi
-
     bashio::log.info "Downloading firmware from ${url}"
     if ! curl --silent --show-error --fail --location \
             --proto '=https' --retry 3 --max-time 120 \
             -o "${workdir}/firmware.zip" "${url}"; then
-        bashio::log.error "Downloading firmware failed"
-        exit 1
+        fail "Downloading firmware failed"
     fi
 
     if [ -n "${sha256}" ]; then
         if ! echo "${sha256}  ${workdir}/firmware.zip" | sha256sum -c - > /dev/null 2>&1; then
-            bashio::log.error "Firmware checksum mismatch, refusing to flash"
-            exit 1
+            fail "Firmware checksum mismatch, refusing to flash"
         fi
         bashio::log.info "Firmware checksum verified"
     fi
 
     if ! unzip -p "${workdir}/firmware.zip" > "${workdir}/firmware.hex" \
             || [ ! -s "${workdir}/firmware.hex" ]; then
-        bashio::log.error "Unzipping firmware failed"
-        exit 1
+        fail "Unzipping firmware failed"
     fi
+}
+
+# Download the built-in build matching the detected chip
+function fetch_builtin_firmware() {
+    local build
+    local name type sha256 url
+
+    case "${chip}" in
+        CC1352P | CC2652P) build="CC1352P2_CC2652P_${board_layout}" ;;
+        CC2652R | CC2652RB | CC1352P7 | CC2652R7) build="${chip}" ;;
+        *) fail "There is no built-in firmware for ${chip}, set custom_firmware_url" ;;
+    esac
+
+    while read -r name type sha256 url; do
+        if [[ "${name}" == "${build}" && "${type}" == "${firmware_type}" ]]; then
+            bashio::log.info "Selected ${firmware_type} firmware for ${chip}: ${build}"
+            fetch_firmware "${url}" "${sha256}"
+            return 0
+        fi
+    done < "${FIRMWARE_LIST}"
+
+    fail "No ${firmware_type} firmware listed for ${build}"
 }
 
 # Put the Zigbee chip of a network coordinator into bootloader mode.
@@ -71,27 +95,32 @@ function trigger_bootloader() {
     local reply
     local triggered="false"
 
+    bashio::log.info "Triggering Bootloader mode on ${network_device_url}"
+
     if reply=$(curl --silent --fail --max-time 10 "${base}/cmdZigBSL") \
             && [[ "${reply}" == "Zigbee BSL" ]]; then
         bashio::log.info "XZG firmware detected, bootloader mode enabled"
         xzg_device="true"
+        sleep 5s
         return 0
     fi
 
-    # ESPHome devices may expose only one of these, so one success is enough
-    if curl --silent --fail --max-time 10 -X POST "${base}/switch/firmware_update/toggle" > /dev/null; then
+    # ESPHome devices may expose only one of these, so one success is enough.
+    # The switch is a toggle: when the button works, do not flip it again.
+    if [[ "${esphome_button}" != "true" ]] \
+            && curl --silent --fail --max-time 10 -X POST "${base}/switch/firmware_update/toggle" > /dev/null; then
         triggered="true"
     fi
     if curl --silent --fail --max-time 10 -X POST "${base}/button/trigger_zigbee_module_bootloader/press" > /dev/null; then
         triggered="true"
+        esphome_button="true"
     fi
 
     if [[ "${triggered}" != "true" ]]; then
-        bashio::log.error "Could not trigger bootloader mode on ${network_device_url}"
         bashio::log.error "Tried XZG (/cmdZigBSL) and ESPHome (/switch/firmware_update/toggle, /button/trigger_zigbee_module_bootloader/press)"
-        bashio::log.error "Check the address, or put the chip in bootloader mode manually and disable trigger_bsl"
-        exit 1
+        fail "Could not trigger bootloader mode on ${network_device_url}, check the address"
     fi
+    sleep 5s
 }
 
 # Take an XZG coordinator out of bootloader mode
@@ -104,86 +133,92 @@ function restart_xzg_chip() {
     fi
 }
 
-# Read the chip type without erasing or writing anything
+# Read the chip type and the USB bootloader sequence, without erasing anything.
+# Sets ${chip} and ${sequence}, returns non-zero if the chip was not identified.
 function detect_chip() {
     local status=0
-    local -a args=(-p "${device}")
+    local key value
+    local -a args=(-p "${device}" --result "${workdir}/chip")
 
-    if bashio::config.true 'trigger_bsl'; then
-        bashio::log.info "Triggering Bootloader mode on ${network_device_url}"
+    if [[ "${connection}" == "LAN" ]]; then
         trigger_bootloader
-        sleep 5s
     fi
     if bashio::config.has_value 'baudrate'; then
         args+=(-b "$(bashio::config 'baudrate')")
     fi
 
-    bashio::log.info "Detecting the chip on ${device}, nothing will be erased or written"
+    bashio::log.info "Detecting the chip on ${device}"
     zigstar-chip-detect "${args[@]}" || status=$?
     restart_xzg_chip
+
+    if [ -f "${workdir}/chip" ]; then
+        while IFS='=' read -r key value; do
+            case "${key}" in
+                chip) chip="${value}" ;;
+                sequence) sequence="${value}" ;;
+            esac
+        done < "${workdir}/chip"
+    fi
     return "${status}"
 }
 
-network_device=$(bashio::config 'network_device')
-# Strip the ":PORT" suffix to obtain the host
-network_device_url="${network_device%:*}"
+connection=$(bashio::config 'connection')
+firmware_type=$(bashio::config 'firmware_type')
+board_layout=$(bashio::config 'board_layout')
 
-if bashio::config.true 'usb_mode'; then
+if [[ "${connection}" == "USB" ]]; then
+    bashio::config.has_value 'device' || fail "Select the serial device, or set connection to LAN"
     device=$(bashio::config 'device')
 else
+    bashio::config.has_value 'network_device' || fail "Enter network_device as IP_ADDRESS:PORT, or set connection to USB"
+    network_device=$(bashio::config 'network_device')
+    # Strip the ":PORT" suffix to obtain the host
+    network_device_url="${network_device%:*}"
     device="socket://${network_device}"
 fi
 
 if bashio::config.true 'detect_only'; then
+    bashio::log.info "Detection only, nothing will be erased or written"
     detect_chip
     exit 0
-fi
-
-# Firmware choice: the first enabled built-in option wins, else the custom URL
-firmware_url=""
-while read -r option sha256 url; do
-    [[ -z "${option}" || "${option}" == \#* ]] && continue
-    if bashio::config.true "${option}"; then
-        firmware_sha256="${sha256}"
-        firmware_url="${url}"
-        break
-    fi
-done < "${FIRMWARE_LIST}"
-
-if [ -z "${firmware_url}" ]; then
-    firmware_url=$(bashio::config 'firmware_url')
-fi
-
-fetch_firmware "${firmware_url}" "${firmware_sha256}"
-
-if bashio::config.true 'trigger_bsl'; then
-    bashio::log.info "Triggering Bootloader mode on ${network_device_url}"
-    trigger_bootloader
-    sleep 5s
-fi
-
-declare -a baud_args=()
-if bashio::config.has_value 'baudrate'; then
-    baud_args=(-b "$(bashio::config 'baudrate')")
 fi
 
 declare -a ieee_args=()
 if bashio::config.true 'write_ieee'; then
     ieee=$(bashio::config 'ieee')
     if [[ ! "${ieee}" =~ ^([0-9A-Fa-f]{2}:){7}[0-9A-Fa-f]{2}$ ]]; then
-        bashio::log.error "Invalid IEEE address '${ieee}', expected format 00:12:4b:aa:bb:cc:dd:ee"
-        exit 1
+        fail "Invalid IEEE address '${ieee}', expected format 00:12:4b:aa:bb:cc:dd:ee"
     fi
     ieee_args=(--ieee-address "${ieee}")
     ieee_log_suffix=" and IEEE address ${ieee}"
 fi
 
-if bashio::config.true 'sonoff'; then
-    bashio::log.info "Starting CC2652P flasher with Sonoff ${device}${ieee_log_suffix}"
-    cc1352-flasher.py -p "${device}" -evw "${baud_args[@]}" --bootloader-sonoff-usb "${ieee_args[@]}" "${workdir}/firmware.hex"
+# A custom file is downloaded before the chip is touched
+if bashio::config.has_value 'custom_firmware_url'; then
+    custom_url=$(bashio::config 'custom_firmware_url')
+    bashio::log.info "Using the custom firmware URL"
+    fetch_firmware "${custom_url}"
+    # You chose the file, so an unidentified chip does not stop the flash
+    detect_chip || bashio::log.warning "Chip not identified, flashing the custom file anyway"
 else
-    bashio::log.info "Starting CC2652P flasher with ${device}${ieee_log_suffix}"
-    cc1352-flasher.py -p "${device}" -evw "${baud_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex"
+    detect_chip || fail "Could not identify the chip, nothing was erased. Set custom_firmware_url to flash a specific file"
+    fetch_builtin_firmware
 fi
+
+declare -a flash_args=(-p "${device}" -evw)
+if bashio::config.has_value 'baudrate'; then
+    flash_args+=(-b "$(bashio::config 'baudrate')")
+fi
+if [[ "${sequence}" == "sonoff" ]]; then
+    flash_args+=(--bootloader-sonoff-usb)
+fi
+
+# Detection reset the chip, so a network coordinator needs the bootloader again
+if [[ "${connection}" == "LAN" ]]; then
+    trigger_bootloader
+fi
+
+bashio::log.info "Starting the flasher with ${device}${ieee_log_suffix}"
+cc1352-flasher.py "${flash_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex"
 
 restart_xzg_chip

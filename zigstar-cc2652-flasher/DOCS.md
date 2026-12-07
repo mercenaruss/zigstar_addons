@@ -18,50 +18,46 @@ https://github.com/mercenaruss/zigstar_addons
 
 ## How to use
 
-The add-on needs a TI CC2652P wireless module accessible through a network
-serial port (defined by IP address and port) or other USB-based wireless adapters.
+**Stop ZHA or Zigbee2MQTT first.** Only one program can use the radio at a time.
 
-# For Network connected coordinators:
+1. Set `connection`:
+   - **LAN:** enter `network_device` as `IP_ADDRESS:PORT`. The add-on puts the radio into
+     bootloader mode itself (XZG and ESPHome based firmware are supported).
+   - **USB:** select `device`. Sonoff dongles are recognised automatically. Other adapters may
+     need the BSL button held while plugging them in.
+2. Pick `firmware_type`: coordinator or router.
+3. Start the add-on and watch the log.
 
-1. In the add-on configuration enter the IP_ADDRESS:port in the Network Device entry form
-2. Select any serial device to make the form happy
-3. Disable USB flashing
-4. Select to enable the BSL trigger of the bootloader for network coordinators.
-   Both XZG firmware and ESPHome based firmware are supported.
-5. **Enable required firmware toggle** or enter the url for the Z-Stack Firmware - use a direct download link to the .zip
-   example: [copy](https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip)
-6. Start the add-on.
-7. Flashing procedure will take 5-6 minutes for network devices
-8. Monitor the flash by going to the addon log page and refreshing periodically.
+The add-on reads the chip type and downloads the matching Z-Stack build from
+[Koenkk/Z-Stack-firmware](https://github.com/Koenkk/Z-Stack-firmware/releases)
+(coordinator 20250321, router 20250403), verifying its checksum. If it cannot identify the chip,
+it stops without erasing anything.
 
-# For USB attached coordinators:
+| Detected chip      | Build used                                        |
+| ------------------ | ------------------------------------------------- |
+| CC2652P, CC1352P   | CC1352P2_CC2652P, `launchpad` or `other` layout   |
+| CC1352P7           | CC1352P7                                          |
+| CC2652R            | CC2652R                                           |
+| CC2652RB           | CC2652RB                                          |
+| CC2652R7           | CC2652R7                                          |
 
-1. In the add-on configuration enter some text into the Network Device entry form to make the form happy
-2. Select the correct serial device from the list of devices detect, Toggle the switch to enable USB Flash
-   (Coordinator must be in bootloader mode before addon is started, hold BSL button while plugging into USB) Not applicable to Sonoff.
-3. **Enable required firmware toggle** or enter the url for the Z-Stack Firmware - use a direct download link to the .zip
-   example: [copy](https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip)
-4. Start the add-on.
-5. Monitor the flash procedure by going to the addon log page, and refreshing periodically.
+The board layout cannot be read from the chip. Keep `launchpad` unless your hardware vendor says
+`other`. To flash any other file, enter `custom_firmware_url`.
 
 ## Configuration
 
-Add-on configuration:
-
-| Configuration           | Description                                   |
-| ----------------------- | --------------------------------------------- |
-| device                  | Serial service where the TI radio is attached |
-| network_device          | Network Serial port (IP_ADDRESS:PORT)         |
-| usb_mode                | Flash a USB device instead of a network one   |
-| sonoff                  | Use the Sonoff USB bootloader sequence        |
-| write_ieee              | Write a custom IEEE address to the device     |
-| ieee                    | IEEE address, format `00:12:4b:aa:bb:cc:dd:ee` |
-| baudrate (optional)      | Serial baudrate for the bootloader (default 500000; use 115200 for direct UART modules) |
-| trigger_bsl             | Trigger bootloader mode on network devices    |
-| launchpad_fw / cc1352p7_fw / other_fw | Flash the matching coordinator firmware |
-| cc1352p7_router_fw      | Flash the CC1352P7 router firmware            |
-| detect_only             | Only report the chip type, nothing is flashed |
-| firmware_url (optional) | Custom URL to flash firmware from             |
+| Configuration       | Description                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| connection          | `LAN` or `USB`                                               |
+| network_device      | `IP_ADDRESS:PORT`, used with LAN                             |
+| device              | Serial port of the radio, used with USB                      |
+| firmware_type       | `coordinator` or `router`                                    |
+| board_layout        | `launchpad` or `other`, only for CC2652P / CC1352P2          |
+| custom_firmware_url | Direct link to a `.zip`, replaces the built-in build         |
+| detect_only         | Only report the chip type, nothing is flashed                |
+| baudrate (optional) | Default 500000; use 115200 for modules wired to a UART       |
+| write_ieee          | Write a custom IEEE address while flashing                   |
+| ieee                | IEEE address, format `00:12:4b:aa:bb:cc:dd:ee`               |
 
 ## Support
 
