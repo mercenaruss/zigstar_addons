@@ -29,7 +29,7 @@ updates:
           - "version-update:semver-minor"
 
   - package-ecosystem: "docker"
-    directory: "/zigstar-cc2652p7-flasher"
+    directory: "/zigstar-zigpy-cli-tools"
     schedule:
       interval: weekly
       time: "06:00"

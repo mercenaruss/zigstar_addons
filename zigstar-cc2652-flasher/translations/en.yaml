@@ -18,6 +18,9 @@ configuration:
   cc1352p7_fw:
     name: Last Koenkk Firmware - CC1352P7_coordinator_*.zip
     description: Will download and flash last Koenkk firmware,CC1352P7_coordinator_*.zip. Used in UZG v0.2 and up!
+  cc1352p7_router_fw:
+    name: Router Firmware - CC1352P7
+    description: Will download and flash the CC1352P7 router firmware (UZG-01 v0.2 and up)
   other_fw:
     name: Last Koenkk Firmware - CC1352P2_CC2652P_other_*.zip
     description: Will download and flash last Koenkk firmware,CC1352P2_CC2652P_other_*.zip. Used in Ebyte based dongles.

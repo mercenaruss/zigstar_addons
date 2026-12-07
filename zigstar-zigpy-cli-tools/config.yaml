@@ -1,0 +1,34 @@
+---
+version: 0.1.0
+slug: zigstar-zigpy-cli-tools
+name: ZigStar Zigpy CLI Tools
+description: Back up, restore and inspect Zigbee coordinators with zigpy-cli
+url: https://github.com/mercenaruss/zigstar_addons/tree/main/zigstar-zigpy-cli-tools/
+arch:
+  - aarch64
+  - amd64
+hassio_api: true
+image: "ghcr.io/mercenaruss/{arch}-addon-zigstar-zigpy-cli-tools"
+init: false
+map:
+  - share:rw
+options:
+  usb_mode: false
+  radio_type: znp
+  baudrate: "115200"
+  action: info
+  backup_filename: ""
+  confirm_destructive: false
+  verbose: false
+schema:
+  device: device(subsystem=tty)?
+  network_device: str?
+  usb_mode: bool?
+  radio_type: list(znp|ezsp|deconz|xbee|zigate)
+  baudrate: list(38400|57600|115200|230400|460800|921600)
+  action: list(info|backup|restore|energy-scan|form|reset)
+  backup_filename: str?
+  confirm_destructive: bool?
+  verbose: bool?
+startup: once
+boot: manual

@@ -1,0 +1,29 @@
+---
+configuration:
+  device:
+    name: "Serial device"
+    description: "Serial port of a USB coordinator (used when USB mode is on)"
+  network_device:
+    name: "Network device"
+    description: "Network coordinator as IP_ADDRESS:PORT"
+  usb_mode:
+    name: "USB mode"
+    description: "Use the serial device instead of the network device"
+  radio_type:
+    name: "Radio type"
+    description: "znp (TI CC2652/CC1352), ezsp (Silicon Labs), deconz, xbee, zigate"
+  baudrate:
+    name: "Baudrate"
+    description: "Serial baudrate of the coordinator firmware"
+  action:
+    name: "Action"
+    description: "info, backup, restore, energy-scan, form or reset"
+  backup_filename:
+    name: "Backup filename"
+    description: "File in /share/zigstar-zigpy-cli-tools. Optional for backup, required for restore"
+  confirm_destructive:
+    name: "Confirm destructive action"
+    description: "Required for restore, form and reset, which replace the network on the coordinator"
+  verbose:
+    name: "Verbose"
+    description: "Print detailed zigpy logs"

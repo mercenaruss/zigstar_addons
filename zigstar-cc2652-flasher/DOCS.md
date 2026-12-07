@@ -58,7 +58,8 @@ Add-on configuration:
 | ieee                    | IEEE address, format `00:12:4b:aa:bb:cc:dd:ee` |
 | baudrate (optional)      | Serial baudrate for the bootloader (default 500000; use 115200 for direct UART modules) |
 | trigger_bsl             | Trigger bootloader mode on network devices    |
-| launchpad_fw / cc1352p7_fw / other_fw | Flash the matching Koenkk firmware |
+| launchpad_fw / cc1352p7_fw / other_fw | Flash the matching coordinator firmware |
+| cc1352p7_router_fw      | Flash the CC1352P7 router firmware            |
 | firmware_url (optional) | Custom URL to flash firmware from             |
 
 ## Support

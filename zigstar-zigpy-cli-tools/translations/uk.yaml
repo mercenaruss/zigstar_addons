@@ -1,0 +1,29 @@
+---
+configuration:
+  device:
+    name: "Послідовний порт"
+    description: "Порт USB-координатора (використовується в режимі USB)"
+  network_device:
+    name: "Мережевий пристрій"
+    description: "Мережевий координатор у форматі IP_ADDRESS:PORT"
+  usb_mode:
+    name: "Режим USB"
+    description: "Використовувати послідовний порт замість мережевого пристрою"
+  radio_type:
+    name: "Тип радіо"
+    description: "znp (TI CC2652/CC1352), ezsp (Silicon Labs), deconz, xbee, zigate"
+  baudrate:
+    name: "Швидкість порту"
+    description: "Швидкість послідовного порту прошивки координатора"
+  action:
+    name: "Дія"
+    description: "info, backup, restore, energy-scan, form або reset"
+  backup_filename:
+    name: "Ім'я файлу резервної копії"
+    description: "Файл у /share/zigstar-zigpy-cli-tools. Необов'язково для backup, обов'язково для restore"
+  confirm_destructive:
+    name: "Підтвердження небезпечної дії"
+    description: "Потрібне для restore, form і reset: вони замінюють мережу на координаторі"
+  verbose:
+    name: "Докладний режим"
+    description: "Виводити докладні логи zigpy"
