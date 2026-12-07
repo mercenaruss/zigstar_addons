@@ -22,6 +22,7 @@ BUILDS = {
     "CC2652R": "CC2652R",
     "CC2652RB": "CC2652RB",
     "CC1352P7": "CC1352P7",
+    "CC2652P7": "CC1352P7",
     "CC2652R7": "CC2652R7",
 }
 
@@ -83,6 +84,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-p", "--port", required=True)
     parser.add_argument("-b", "--baud", type=int)
+    parser.add_argument("--result", help="also write chip and sequence to this file")
     args = parser.parse_args()
 
     flasher = load_flasher()
@@ -107,6 +109,11 @@ def main():
 
     wafer_id = (device_id >> 12) & 0xFFFF
     chip = decode(wafer_id, user_id)
+    if args.result:
+        with open(args.result, "w") as result:
+            result.write("sequence=%s\n" % ("sonoff" if sonoff else "standard"))
+            if chip:
+                result.write("chip=%s\n" % chip)
     print("Registers: wafer_id=0x%04X user_id=0x%08X" % (wafer_id, user_id))
     if chip is None:
         print("Chip: not recognised")

@@ -1,6 +1,14 @@
-# Built-in firmware: <add-on option> <sha256 of the zip> <url>
+# Built-in firmware: <build> <type> <sha256 of the zip> <url>
 # Checked weekly by .github/workflows/firmware.yaml
-launchpad_fw 66f5d3d20c2ca5375133da6a47b959525e39d707736a4d1b01b44bd95b04273a https://github.com/tube0013/tubeszb_addons/raw/49776c3fd40efae08df890a2e468f8779181352c/tzb-cc2652-flasher/firmware/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip
-cc1352p7_fw 07c26a917c9702d6a42a74c706141f51ae720e67d5140bd662bcbb9875e1a047 https://github.com/tube0013/tubeszb_addons/raw/49776c3fd40efae08df890a2e468f8779181352c/tzb-cc2652-flasher/firmware/CC1352P7_coordinator_20250321.zip
-cc1352p7_router_fw e8932335cd716d78a9f57b87fe3786b4f52746f1a512847a9e2ac1583cc47517 https://github.com/mercenaruss/zigstar_gateways/raw/00ddb35e4cfd36ea69d3b93201f4a99546fab4e2/files/Firmware/CC1352P7_Router.zip
-other_fw 2b21870d10c18e7ea4c117ed36d49b95abc2c18eb3a810c9328d57dd2a96f290 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_other_coordinator_20250321.zip
+CC1352P2_CC2652P_launchpad coordinator 66f5d3d20c2ca5375133da6a47b959525e39d707736a4d1b01b44bd95b04273a https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_launchpad_coordinator_20250321.zip
+CC1352P2_CC2652P_other coordinator 2b21870d10c18e7ea4c117ed36d49b95abc2c18eb3a810c9328d57dd2a96f290 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P2_CC2652P_other_coordinator_20250321.zip
+CC1352P7 coordinator 07c26a917c9702d6a42a74c706141f51ae720e67d5140bd662bcbb9875e1a047 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC1352P7_coordinator_20250321.zip
+CC2652R coordinator f99454946f5ccd88a6e3f1d77bacb290c49a438fac1cdf62b520549d5b98605b https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC2652R_coordinator_20250321.zip
+CC2652RB coordinator 21132092c8377c8f8d7fae55f5f0fdaea3c27080b1aed184d1d3e1693665b6f5 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC2652RB_coordinator_20250321.zip
+CC2652R7 coordinator 4209db4394b3f584a807667250adf6006fc5130ce136b1f0b49048add5f53f02 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_coordinator_20250321/CC2652R7_coordinator_20250321.zip
+CC1352P2_CC2652P_launchpad router 86bf0527fbc70b76df9144fcf6b3a80e18d69aa1eb5ab24bc48a2bb9fcdee9c2 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC1352P2_CC2652P_launchpad_router_20250403.zip
+CC1352P2_CC2652P_other router a3b3edd82218c06409855fb84ab1c62e21a770b62412d5278c08ca6f1c109ea6 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC1352P2_CC2652P_other_router_20250403.zip
+CC1352P7 router b4526a2de026164f8144086418cc1a89bb090448928aeaf4c5815afd9673642d https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC1352P7_router_20250403.zip
+CC2652R router df9703d2faf382dc1d436b8ac838c3cd1a79e14bd9ad698947d79e5b3fd0c5e5 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC2652R_router_20250403.zip
+CC2652RB router 7c523d21261bf1e9cc150fb136a2f6e3ed9d28f0925e571593ff9cef8a12c359 https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC2652RB_router_20250403.zip
+CC2652R7 router a0b90c41dc7084221abd64c2cc42a07efa259cfe7bc5f7a227dabe47e67c4eff https://github.com/Koenkk/Z-Stack-firmware/releases/download/Z-Stack_3.x.0_router_20250403/CC2652R7_router_20250403.zip

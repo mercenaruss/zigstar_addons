@@ -14,8 +14,9 @@ fetch() {
         --retry 3 --max-time 120 -o "$2" "$1"
 }
 
-while read -r option sha256 url; do
-    [[ -z "${option}" || "${option}" == \#* ]] && continue
+while read -r build type sha256 url; do
+    [[ -z "${build}" || "${build}" == \#* ]] && continue
+    option="${build} ${type}"
     checked=$((checked + 1))
     if ! fetch "${url}" "${workdir}/firmware.zip"; then
         echo "::error::${option}: download failed: ${url}"

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+**Settings changed: check them before you start the add-on.** The previous settings no longer apply.
+
+- If you flash router firmware, set `firmware_type` to `router`. The default is coordinator
+- If you flash over USB, set `connection` to `USB`. The default is LAN
+- Enter a custom file in `custom_firmware_url`
+- The chip is detected and the matching build is chosen automatically, replacing the firmware toggles
+- Sonoff dongles are recognised automatically
+- Over LAN the bootloader is always triggered
+- Router builds updated to 20250403
+
 ## 0.6.0
 
 - Add `detect_only`: report the connected chip type without erasing or flashing anything. Sonoff USB dongles are recognised automatically in this mode

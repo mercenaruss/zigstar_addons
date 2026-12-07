@@ -1,44 +1,32 @@
 ---
 configuration:
-  device:
-    name: Устройство
-    description: Выберите serial port к которому подключен ваш CC2652P координатор.
+  connection:
+    name: "Подключение"
+    description: "LAN для сетевого координатора, USB для подключённого по USB"
   network_device:
-    name: Сетевое устройство
-    description: IP адрес и порт вашего CC2652P координатор. IP_ADDRESS:PORT
-  usb_mode:
-    name: Сеть/USB
-    description: Включить режим прошивки USB-устройства вместо сетевого (требуется активировать режим загрузчика, удерживая кнопку BSL при подключении к USB).
+    name: "Сетевое устройство"
+    description: "IP_ADDRESS:PORT координатора, для режима LAN"
+  device:
+    name: "Последовательный порт"
+    description: "Порт радиомодуля, для режима USB"
+  firmware_type:
+    name: "Тип прошивки"
+    description: "Coordinator или router. Сборка выбирается по определённому чипу"
+  board_layout:
+    name: "Разводка платы"
+    description: "Только для CC2652P / CC1352P2: launchpad (UZG-01, Sonoff) или other (некоторые платы на Ebyte)"
+  custom_firmware_url:
+    name: "URL своей прошивки"
+    description: "Прямая ссылка на .zip. Если заполнено, прошивается вместо встроенной сборки"
   detect_only:
-    name: Только определить чип
-    description: Определить и показать тип чипа без стирания и прошивки
-  sonoff:
-    name: Координатор Sonoff USB ZBDongle P
-    description: Включить режим прошивки Sonoff USB ZBDongle P, не подходит для Sonoff USB ZBDongle E
-  launchpad_fw:
-    name: Координатор 20250321 - CC1352P2/CC2652P launchpad
-    description: Прошить Z-Stack coordinator сборки 20250321. Для Sonoff, ZigStar LAN GW и Stick
-  cc1352p7_fw:
-    name: Координатор 20250321 - CC1352P7
-    description: Прошить Z-Stack coordinator сборки 20250321. Для UZG-01 v0.2 и выше
-  cc1352p7_router_fw:
-    name: Router (сборка 2023-12-01) - CC1352P7
-    description: Прошить прошивку Router для CC1352P7 (UZG-01 v0.2 и выше)
-  other_fw:
-    name: Координатор 20250321 - CC1352P2/CC2652P other
-    description: Прошить Z-Stack coordinator сборки 20250321. Для донглов на модулях Ebyte
-  firmware_url:
-    name: Выбрать URL файла прошивки
-    description: URL для другого варианта прошивки для вашего координатора. Убедитесь что это прямая ссылка raw на GitHub.
-  trigger_bsl:
-    name: Включить Bootloader mode для сетевого устройства
-    description: Позволяет аддону запускать режим загрузчика на сетевых устройствах.
-  write_ieee:
-    name: Записать другой IEEE-адрес в устройство
-    description: Включите и укажите нужный IEEE-адрес ниже
-  ieee:
-    name: IEEE-адрес
-    description: Нужный IEEE-адрес в формате 00:12:4b:aa:bb:cc:dd:ee
+    name: "Только определить чип"
+    description: "Показать тип чипа без стирания и прошивки"
   baudrate:
-    name: Скорость порта
-    description: Скорость последовательного порта для связи с загрузчиком. Оставьте пустым для значения по умолчанию (500000). Для модулей, подключённых напрямую к UART, используйте 115200.
+    name: "Скорость порта"
+    description: "Оставьте пустым для значения по умолчанию (500000). 115200 для модулей, подключённых напрямую к UART"
+  write_ieee:
+    name: "Записать IEEE-адрес"
+    description: "Записать указанный ниже IEEE-адрес при прошивке"
+  ieee:
+    name: "IEEE-адрес"
+    description: "Формат 00:12:4b:aa:bb:cc:dd:ee"

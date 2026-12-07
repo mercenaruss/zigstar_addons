@@ -1,44 +1,32 @@
 ---
 configuration:
-  device:
-    name: Device
-    description: The serial port where the CC2652P radio is connected to.
+  connection:
+    name: "Connection"
+    description: "LAN for a network coordinator, USB for a plugged in one"
   network_device:
-    name: Network Device
-    description: The ip address and port of your network connected CC2652P radio. IP_ADDRESS:PORT
-  usb_mode:
-    name: Network device/USB device
-    description: Enable to flash USB device instead of Network Device (Requires you to trigger bootloader mode by holding BSL button while plugging in to USB)
+    name: "Network device"
+    description: "IP_ADDRESS:PORT of the coordinator, used with LAN"
+  device:
+    name: "Serial device"
+    description: "Serial port of the radio, used with USB"
+  firmware_type:
+    name: "Firmware type"
+    description: "Coordinator or router. The build is chosen to match the detected chip"
+  board_layout:
+    name: "Board layout"
+    description: "Only for CC2652P / CC1352P2: launchpad (UZG-01, Sonoff) or other (some Ebyte based boards)"
+  custom_firmware_url:
+    name: "Custom firmware URL"
+    description: "Direct link to a firmware .zip. When filled in, it is flashed instead of the built-in build"
   detect_only:
-    name: Detect chip only
-    description: Read and report the chip type without erasing or flashing anything
-  sonoff:
-    name: Sonoff USB
-    description: Enable to flash Sonoff USB device
-  launchpad_fw:
-    name: Coordinator 20250321 - CC1352P2/CC2652P launchpad
-    description: Flash Z-Stack coordinator build 20250321. Used in Sonoff, ZigStar LAN GW and Stick
-  cc1352p7_fw:
-    name: Coordinator 20250321 - CC1352P7
-    description: Flash Z-Stack coordinator build 20250321. Used in UZG-01 v0.2 and up
-  cc1352p7_router_fw:
-    name: Router (built 2023-12-01) - CC1352P7
-    description: Flash the CC1352P7 router firmware (UZG-01 v0.2 and up)
-  other_fw:
-    name: Coordinator 20250321 - CC1352P2/CC2652P other
-    description: Flash Z-Stack coordinator build 20250321. Used in Ebyte based dongles
-  firmware_url:
-    name: Custom Firmware URL
-    description: URL for custom firmware image you wish to flash. Please be sure to use the raw GitHub link.
-  trigger_bsl:
-    name: Enable Bootloader mode for Network Device
-    description: Enables the addon to trigger bootloader mode on Network Devices
-  write_ieee:
-    name: Write a different IEEE address to a device
-    description: Enable and fill in the desired IEEE address below
-  ieee:
-    name: IEEE address
-    description: Desired IEEE address in 00:12:4b:aa:bb:cc:dd:ee format
+    name: "Detect chip only"
+    description: "Report the chip type without erasing or flashing anything"
   baudrate:
-    name: Baudrate
-    description: Serial baudrate used to talk to the bootloader. Leave empty for the default (500000). Use 115200 for modules wired directly to a UART.
+    name: "Baudrate"
+    description: "Leave empty for the default (500000). Use 115200 for modules wired directly to a UART"
+  write_ieee:
+    name: "Write IEEE address"
+    description: "Write the IEEE address below while flashing"
+  ieee:
+    name: "IEEE address"
+    description: "Format 00:12:4b:aa:bb:cc:dd:ee"
