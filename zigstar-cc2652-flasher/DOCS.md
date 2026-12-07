@@ -36,7 +36,7 @@ it stops without erasing anything.
 | Detected chip      | Build used                                        |
 | ------------------ | ------------------------------------------------- |
 | CC2652P, CC1352P   | CC1352P2_CC2652P, `launchpad` or `other` layout   |
-| CC1352P7           | CC1352P7                                          |
+| CC2652P7, CC1352P7 | CC1352P7 (UZG-01 v0.2 and up)                     |
 | CC2652R            | CC2652R                                           |
 | CC2652RB           | CC2652RB                                          |
 | CC2652R7           | CC2652R7                                          |

@@ -73,7 +73,9 @@ function fetch_builtin_firmware() {
 
     case "${chip}" in
         CC1352P | CC2652P) build="CC1352P2_CC2652P_${board_layout}" ;;
-        CC2652R | CC2652RB | CC1352P7 | CC2652R7) build="${chip}" ;;
+        # UZG-01 v0.2+ has a CC2652P7, which uses the CC1352P7 build
+        CC1352P7 | CC2652P7) build="CC1352P7" ;;
+        CC2652R | CC2652RB | CC2652R7) build="${chip}" ;;
         *) fail "There is no built-in firmware for ${chip}, set custom_firmware_url" ;;
     esac
 
