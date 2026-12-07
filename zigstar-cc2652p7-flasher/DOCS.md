@@ -27,6 +27,7 @@ serial port (defined by IP address and port) or other USB-based wireless adapter
 2. Select any serial device to make the form happy
 3. Disable USB flashing
 4. Select to enable the BSL trigger of the bootloader for network coordinators.
+   Both XZG firmware and ESPHome based firmware are supported.
 5. **Enable required firmware toggle** or enter the url for the Z-Stack Firmware - be sure to use the raw GitHub link
    example: [copy](https://github.com/Koenkk/Z-Stack-firmware/raw/master/coordinator/Z-Stack_3.x.0/bin/CC1352P2_CC2652P_launchpad_coordinator_20240710.zip)
 6. Start the add-on.
