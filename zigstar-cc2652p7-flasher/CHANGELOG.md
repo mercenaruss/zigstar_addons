@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- Add bootloader triggering for XZG firmware (`/cmdZigBSL`) and restart the Zigbee chip after flashing
+- Fix `trigger_bsl` aborting the flash on devices that do not have the ESPHome endpoints
+
 ## 0.2.1
 
 - Download firmware with `curl --fail`, retries and timeouts over HTTPS only; exit with an error instead of reporting success when it fails

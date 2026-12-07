@@ -13,6 +13,7 @@ declare firmware_sha256=""
 declare ieee
 declare ieee_log_suffix=""
 declare workdir
+declare xzg_device="false"
 declare exit_status
 
 workdir=$(mktemp -d)
@@ -60,6 +61,36 @@ function fetch_firmware() {
     fi
 }
 
+# Put the Zigbee chip of a network coordinator into bootloader mode.
+# XZG firmware is tried first, then the ESPHome based endpoints.
+function trigger_bootloader() {
+    local base="http://${network_device_url}"
+    local reply
+    local triggered="false"
+
+    if reply=$(curl --silent --fail --max-time 10 "${base}/cmdZigBSL") \
+            && [[ "${reply}" == "Zigbee BSL" ]]; then
+        bashio::log.info "XZG firmware detected, bootloader mode enabled"
+        xzg_device="true"
+        return 0
+    fi
+
+    # ESPHome devices may expose only one of these, so one success is enough
+    if curl --silent --fail --max-time 10 -X POST "${base}/switch/firmware_update/toggle" > /dev/null; then
+        triggered="true"
+    fi
+    if curl --silent --fail --max-time 10 -X POST "${base}/button/trigger_zigbee_module_bootloader/press" > /dev/null; then
+        triggered="true"
+    fi
+
+    if [[ "${triggered}" != "true" ]]; then
+        bashio::log.error "Could not trigger bootloader mode on ${network_device_url}"
+        bashio::log.error "Tried XZG (/cmdZigBSL) and ESPHome (/switch/firmware_update/toggle, /button/trigger_zigbee_module_bootloader/press)"
+        bashio::log.error "Check the address, or put the chip in bootloader mode manually and disable trigger_bsl"
+        exit 1
+    fi
+}
+
 network_device=$(bashio::config 'network_device')
 # Strip the ":PORT" suffix to obtain the host
 network_device_url="${network_device%:*}"
@@ -86,8 +117,7 @@ fetch_firmware "${firmware_url}" "${firmware_sha256}"
 
 if bashio::config.true 'trigger_bsl'; then
     bashio::log.info "Triggering Bootloader mode on ${network_device_url}"
-    curl --silent --show-error --fail --max-time 10 -X POST "http://${network_device_url}/switch/firmware_update/toggle"
-    curl --silent --show-error --fail --max-time 10 -X POST "http://${network_device_url}/button/trigger_zigbee_module_bootloader/press"
+    trigger_bootloader
     sleep 5s
 fi
 
@@ -109,3 +139,11 @@ fi
 
 bashio::log.info "Starting CC2652P7 flasher with ${device}${ieee_log_suffix}"
 cc1352-flasher.py -p "${device}" -evw "${baud_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex"
+
+# Take an XZG coordinator out of bootloader mode after a successful flash
+if [[ "${xzg_device}" == "true" ]]; then
+    bashio::log.info "Restarting the Zigbee chip"
+    if ! curl --silent --fail --max-time 10 "http://${network_device_url}/cmdZigRST" > /dev/null; then
+        bashio::log.warning "Could not restart the Zigbee chip, restart the coordinator manually"
+    fi
+fi
