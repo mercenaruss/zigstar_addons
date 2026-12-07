@@ -13,17 +13,17 @@ configuration:
     name: Sonoff USB
     description: Enable to flash Sonoff USB device
   launchpad_fw:
-    name: Last Koenkk Firmware - CC1352P2_CC2652P_launchpad_*.zip
-    description: Will download and flash last Koenkk firmware,CC1352P2_CC2652P_launchpad_*.zip. Used in Sonoff,ZigStar GW LAN and Stick
+    name: Coordinator 20250321 - CC1352P2/CC2652P launchpad
+    description: Flash Z-Stack coordinator build 20250321. Used in Sonoff, ZigStar LAN GW and Stick
   cc1352p7_fw:
-    name: Last Koenkk Firmware - CC1352P7_coordinator_*.zip
-    description: Will download and flash last Koenkk firmware,CC1352P7_coordinator_*.zip. Used in UZG v0.2 and up!
+    name: Coordinator 20250321 - CC1352P7
+    description: Flash Z-Stack coordinator build 20250321. Used in UZG-01 v0.2 and up
   cc1352p7_router_fw:
-    name: Router Firmware - CC1352P7
-    description: Will download and flash the CC1352P7 router firmware (UZG-01 v0.2 and up)
+    name: Router (built 2023-12-01) - CC1352P7
+    description: Flash the CC1352P7 router firmware (UZG-01 v0.2 and up)
   other_fw:
-    name: Last Koenkk Firmware - CC1352P2_CC2652P_other_*.zip
-    description: Will download and flash last Koenkk firmware,CC1352P2_CC2652P_other_*.zip. Used in Ebyte based dongles.
+    name: Coordinator 20250321 - CC1352P2/CC2652P other
+    description: Flash Z-Stack coordinator build 20250321. Used in Ebyte based dongles
   firmware_url:
     name: Custom Firmware URL
     description: URL for custom firmware image you wish to flash. Please be sure to use the raw GitHub link.
