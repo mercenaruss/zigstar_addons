@@ -28,9 +28,10 @@ https://github.com/mercenaruss/zigstar_addons
 2. Pick `firmware_type`: coordinator or router.
 3. Start the add-on and watch the log.
 
-The add-on reads the chip type and downloads the matching Z-Stack build from
-[Koenkk/Z-Stack-firmware](https://github.com/Koenkk/Z-Stack-firmware/releases)
-(coordinator 20250321, router 20250403), verifying its checksum. If it cannot identify the chip,
+The add-on reads the chip type and downloads the matching Z-Stack build (coordinator 20250321,
+router 20250403), verifying its checksum. The files are unmodified copies of
+[Koenkk/Z-Stack-firmware](https://github.com/Koenkk/Z-Stack-firmware) releases, kept in
+[zigstar_gateways](https://github.com/mercenaruss/zigstar_gateways/tree/main/files/Firmware/Z-Stack). If it cannot identify the chip,
 it stops without erasing anything.
 
 | Detected chip      | Build used                                        |
