@@ -54,3 +54,16 @@ jobs:
         run: |
           find . -path ./.git -prune -o -type f \( -path '*/rootfs/etc/s6-overlay/scripts/*' -o -path './.github/scripts/*' \) -print0 \
             | xargs -0 shellcheck --shell=bash --exclude=SC1091
+
+  # Branch protection requires this job: it always reports, whatever was skipped
+  result:
+    name: Lint result
+    needs: [find, lint, shellcheck]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results of the other jobs
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          [[ "${FAILED}" == "false" ]]
