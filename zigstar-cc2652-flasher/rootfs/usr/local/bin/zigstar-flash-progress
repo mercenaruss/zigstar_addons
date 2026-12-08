@@ -1,0 +1,57 @@
+#!/usr/local/bin/python3
+"""Condense the flasher output read from stdin.
+
+The flasher reports every 248 byte packet. Those lines become a progress line
+every 10%; everything else is passed through unchanged.
+"""
+import os
+import re
+import sys
+
+START = re.compile(r"^Writing (\d+) bytes starting at address 0x([0-9A-Fa-f]+)")
+PACKET = re.compile(r"^\s*Write \d+ bytes at 0x([0-9A-Fa-f]+)")
+DONE = re.compile(r"^\s*Write done")
+
+total = start = reported = 0
+
+
+def show(text):
+    print(text, flush=True)
+
+
+def handle(line):
+    global total, start, reported
+
+    match = START.match(line)
+    if match:
+        total, start, reported = int(match[1]), int(match[2], 16), 0
+        show(line)
+        return
+
+    match = PACKET.match(line)
+    if match and total:
+        # Position in the image: empty areas are skipped, so it can jump ahead
+        step = (int(match[1], 16) - start) * 100 // total // 10 * 10
+        if step > reported:
+            reported = step
+            show("    Writing: %d%%" % step)
+        return
+
+    if DONE.match(line) and total:
+        show("    Writing: 100%")
+        total = 0
+    if line.strip():
+        show(line.rstrip())
+
+
+pending = b""
+while True:
+    chunk = os.read(sys.stdin.fileno(), 4096)
+    if not chunk:
+        break
+    # Progress lines end with a carriage return, the others with a newline
+    *lines, pending = re.split(rb"[\r\n]", pending + chunk)
+    for raw in lines:
+        handle(raw.decode(errors="replace"))
+if pending:
+    handle(pending.decode(errors="replace"))

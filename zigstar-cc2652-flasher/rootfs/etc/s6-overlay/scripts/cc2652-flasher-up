@@ -221,6 +221,10 @@ if [[ "${connection}" == "LAN" ]]; then
 fi
 
 bashio::log.info "Starting the flasher with ${device}${ieee_log_suffix}"
-cc1352-flasher.py "${flash_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex"
+# Condense the per-packet output, keeping the flasher's exit status
+set -o pipefail
+PYTHONUNBUFFERED=1 cc1352-flasher.py "${flash_args[@]}" "${ieee_args[@]}" "${workdir}/firmware.hex" 2>&1 \
+    | zigstar-flash-progress
+set +o pipefail
 
 restart_xzg_chip

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Shorter flash log: progress every 10% instead of one line per packet
+
 ## 0.7.0
 
 **Settings changed: check them before you start the add-on.** The previous settings no longer apply.
