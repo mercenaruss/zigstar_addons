@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Remove the deprecation warning shown by s6-overlay at start
+
 ## 0.7.1
 
 - Shorter flash log: progress every 10% instead of one line per packet
