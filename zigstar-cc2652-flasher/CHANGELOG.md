@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Download the built-in firmware from ZigStar's own copies (same files and checksums as before)
+
 ## 0.8.0
 
 - Back up the coordinator network to `/share/zigstar-cc2652-flasher/` before flashing. Flashing stops if the backup fails; turn `backup_before_flash` off for blank, broken or router radios
