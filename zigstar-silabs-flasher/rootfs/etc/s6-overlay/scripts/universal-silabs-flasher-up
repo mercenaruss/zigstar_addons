@@ -15,6 +15,9 @@ declare -a flasher_args
 
 workdir=$(mktemp -d)
 
+# Redraw the progress bar less often, to keep the add-on log short
+export TQDM_MININTERVAL=5
+
 function cleanup() {
     exit_status=$?
     rm -rf "${workdir}"
@@ -72,12 +75,17 @@ flasher_args=()
 if bashio::config.true 'verbose'; then
     flasher_args+=("-v")
 fi
-flasher_args+=(--device "${device}" --bootloader-baudrate "${bootloader_baudrate}")
+flasher_args+=(--device "${device}")
+# The flasher tries 115200 for the bootloader by itself. Another baudrate has to
+# be given together with the methods used to detect the running firmware.
+if [ "${bootloader_baudrate}" != "115200" ]; then
+    flasher_args+=(--probe-methods "bootloader:${bootloader_baudrate},ezsp:115200,ezsp:460800,spinel:460800,cpc:460800,cpc:115200,cpc:230400,router:115200")
+fi
 
 if [ -n "${firmware_url}" ]; then
     bashio::log.info "Starting universal-silabs-flasher with ${device} (bootloader baudrate ${bootloader_baudrate})"
     universal-silabs-flasher "${flasher_args[@]}" \
-        flash --force --firmware "${workdir}/firmware.gbl"
+        flash --firmware "${workdir}/firmware.gbl"
 fi
 
 if [ -n "${ieee}" ]; then

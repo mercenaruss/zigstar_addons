@@ -1,9 +1,9 @@
 FROM ghcr.io/home-assistant/base-python:3.13-alpine3.22
 
 ARG BUILD_ARCH
-ARG UNIVERSAL_SILABS_FLASHER=0.0.13
+ARG UNIVERSAL_SILABS_FLASHER=1.3.0
 
-# Dependencies are pinned: newer zigpy releases break this flasher version
+# Dependencies are pinned for reproducible builds
 COPY constraints.txt /tmp/constraints.txt
 
 RUN \

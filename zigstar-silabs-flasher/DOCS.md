@@ -46,9 +46,15 @@ Add-on configuration:
 | device_type        | Enable to flash a USB device instead of a network device |
 | bootloader_baudrate | Serial port baudrate used in bootloader mode (depends on firmware) |
 | firmware_url       | URL of the .gbl firmware to flash                      |
-| write_ieee         | Write a custom IEEE address (can be done without a firmware URL, but only once per adapter) |
+| write_ieee         | Write a custom IEEE address (can be done without a firmware URL) |
 | ieee               | IEEE address, format `00:12:4b:aa:bb:cc:dd:ee`         |
 | verbose            | Run the flasher in verbose mode                        |
+
+## IEEE address
+
+The address is stored in rewritable memory, so it can be changed again later. Firmware without
+that support (no NV3 tokens) makes the add-on stop with a message; it never writes the address
+permanently.
 
 ## Support
 
