@@ -23,6 +23,7 @@ declare exit_status
 
 # Built-in firmware builds with their checksums and download URLs
 readonly FIRMWARE_LIST="/etc/zigstar/firmware.list"
+readonly BACKUP_DIR="/share/zigstar-cc2652-flasher"
 
 workdir=$(mktemp -d)
 
@@ -164,6 +165,42 @@ function detect_chip() {
     return "${status}"
 }
 
+# Save the coordinator's network before it gets erased. Runs while the current
+# firmware is still active, so before the bootloader is triggered.
+function backup_network() {
+    local name
+    local file
+
+    [[ "${firmware_type}" == "coordinator" ]] || return 0
+    if bashio::config.false 'backup_before_flash'; then
+        bashio::log.warning "backup_before_flash is off: no backup of the network is taken"
+        return 0
+    fi
+
+    # The file name tells coordinators apart by address or serial port
+    name="${network_device_url:-${device##*/}}"
+    file="${BACKUP_DIR}/backup-${name//[^A-Za-z0-9._-]/_}-$(date +%Y%m%d-%H%M%S).json"
+    mkdir -p "${BACKUP_DIR}"
+
+    bashio::log.info "Backing up the Zigbee network before flashing"
+    if timeout 300 zigpy radio --baudrate 115200 znp "${device}" backup "${file}" > "${workdir}/backup.log" 2>&1 \
+            && [ -s "${file}" ]; then
+        bashio::log.info "Backup saved to ${file}"
+        return 0
+    fi
+    rm -f "${file}"
+
+    if grep -q "NetworkNotFormed" "${workdir}/backup.log"; then
+        bashio::log.info "The radio has no Zigbee network, nothing to back up"
+        return 0
+    fi
+
+    tail -n 3 "${workdir}/backup.log"
+    bashio::log.error "Could not back up the network, so nothing was erased"
+    bashio::log.error "Check that ZHA or Zigbee2MQTT is stopped and the address is right"
+    fail "For a blank, broken or router radio, turn off backup_before_flash"
+}
+
 connection=$(bashio::config 'connection')
 firmware_type=$(bashio::config 'firmware_type')
 board_layout=$(bashio::config 'board_layout')
@@ -200,6 +237,11 @@ if bashio::config.has_value 'custom_firmware_url'; then
     custom_url=$(bashio::config 'custom_firmware_url')
     bashio::log.info "Using the custom firmware URL"
     fetch_firmware "${custom_url}"
+fi
+
+backup_network
+
+if [ -n "${custom_url}" ]; then
     # You chose the file, so an unidentified chip does not stop the flash
     detect_chip || bashio::log.warning "Chip not identified, flashing the custom file anyway"
 else

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- Back up the coordinator network to `/share/zigstar-cc2652-flasher/` before flashing. Flashing stops if the backup fails; turn `backup_before_flash` off for blank, broken or router radios
+
 ## 0.7.2
 
 - Remove the deprecation warning shown by s6-overlay at start

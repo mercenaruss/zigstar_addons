@@ -18,6 +18,9 @@ configuration:
   custom_firmware_url:
     name: "URL своей прошивки"
     description: "Прямая ссылка на .zip. Если заполнено, прошивается вместо встроенной сборки"
+  backup_before_flash:
+    name: "Резервная копия перед прошивкой"
+    description: "Сохранить сеть координатора в /share/zigstar-cc2652-flasher перед стиранием. При ошибке копирования прошивка не выполняется"
   detect_only:
     name: "Только определить чип"
     description: "Показать тип чипа без стирания и прошивки"
