@@ -1,5 +1,5 @@
 ---
-version: 0.1.0
+version: 0.1.1
 slug: zigstar-zigpy-cli-tools
 name: ZigStar Zigpy CLI Tools
 description: Back up, restore and inspect Zigbee coordinators with zigpy-cli

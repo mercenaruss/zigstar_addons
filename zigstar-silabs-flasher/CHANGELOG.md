@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Remove the deprecation warning shown by s6-overlay at start
+
 ## 0.1.4
 
 - Fix the add-on crashing on start with `No module named 'serial_asyncio'` (broken in 0.1.2 and 0.1.3)
