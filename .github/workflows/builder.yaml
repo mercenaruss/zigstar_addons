@@ -153,3 +153,16 @@ jobs:
               ;;
           esac
           docker run --rm --entrypoint "${command[0]}" "${IMAGE}" "${command[@]:1}"
+
+  # Branch protection requires this job: it always reports, whatever was skipped
+  result:
+    name: Builder result
+    needs: [init, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results of the other jobs
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          [[ "${FAILED}" == "false" ]]
