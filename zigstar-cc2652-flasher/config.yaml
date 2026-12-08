@@ -1,5 +1,5 @@
 ---
-version: 0.7.2
+version: 0.8.0
 slug: zigstar-cc2652p-flasher
 name: ZigStar TI CC2652P/P7 FW Flasher
 description: ZigStar TI CC2652P/P7 firmware flasher add-on
@@ -10,11 +10,14 @@ arch:
 hassio_api: true
 image: "ghcr.io/mercenaruss/{arch}-addon-zigstar-cc2652-flasher"
 init: false
+map:
+  - share:rw
 options:
   connection: LAN
   firmware_type: coordinator
   board_layout: launchpad
   custom_firmware_url: ""
+  backup_before_flash: true
   detect_only: false
   write_ieee: false
 schema:
@@ -24,6 +27,7 @@ schema:
   firmware_type: list(coordinator|router)
   board_layout: list(launchpad|other)
   custom_firmware_url: str?
+  backup_before_flash: bool?
   detect_only: bool?
   baudrate: list(115200|230400|460800|500000|921600)?
   write_ieee: bool?

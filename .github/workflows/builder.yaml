@@ -144,7 +144,8 @@ jobs:
           IMAGE: ${{ matrix.image }}:${{ steps.version.outputs.version }}
         run: |
           case "${ADDON}" in
-            *cc2652*) command=(cc1352-flasher.py --version) ;;
+            # The CC2652 add-on also needs zigpy for the backup before flashing
+            *cc2652*) command=(sh -c "cc1352-flasher.py --version && zigpy radio znp /dev/null backup --help") ;;
             *silabs*) command=(universal-silabs-flasher --help) ;;
             *zigpy*) command=(zigpy radio znp /dev/null backup --help) ;;
             *)

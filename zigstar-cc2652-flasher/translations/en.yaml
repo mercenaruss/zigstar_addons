@@ -18,6 +18,9 @@ configuration:
   custom_firmware_url:
     name: "Custom firmware URL"
     description: "Direct link to a firmware .zip. When filled in, it is flashed instead of the built-in build"
+  backup_before_flash:
+    name: "Back up before flashing"
+    description: "Save the coordinator network to /share/zigstar-cc2652-flasher before erasing. Flashing stops if the backup fails"
   detect_only:
     name: "Detect chip only"
     description: "Report the chip type without erasing or flashing anything"

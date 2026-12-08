@@ -33,6 +33,9 @@ profile zigstar_cc2652_flasher flags=(attach_disconnected,mediate_deleted) {
   /data/** rw,
   /root/** rw,
 
+  # Network backups taken before flashing
+  /share/zigstar-cc2652-flasher/{,**} rwk,
+
   # Deny dangerous operations
   deny mount,
   deny ptrace,

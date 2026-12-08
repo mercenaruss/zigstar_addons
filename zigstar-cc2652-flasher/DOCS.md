@@ -44,6 +44,19 @@ it stops without erasing anything.
 The board layout cannot be read from the chip. Keep `launchpad` unless your hardware vendor says
 `other`. To flash any other file, enter `custom_firmware_url`.
 
+## Backup before flashing
+
+Flashing erases the radio, including its Zigbee network. When `firmware_type` is `coordinator`,
+the add-on first saves the network to `/share/zigstar-cc2652-flasher/` and **stops without
+erasing if that fails**.
+
+- A radio without a network has nothing to save, and flashing continues.
+- Turn `backup_before_flash` off for a blank or broken radio, or one running router firmware.
+- No backup is taken when `firmware_type` is `router`, even if the radio is a coordinator now.
+- A backup contains your network key, so keep it private.
+- To restore it, use the ZigStar Zigpy CLI Tools add-on (copy the file to
+  `/share/zigstar-zigpy-cli-tools/`), or let Zigbee2MQTT restore from its own backup.
+
 ## Configuration
 
 | Configuration       | Description                                                  |
@@ -54,6 +67,7 @@ The board layout cannot be read from the chip. Keep `launchpad` unless your hard
 | firmware_type       | `coordinator` or `router`                                    |
 | board_layout        | `launchpad` or `other`, only for CC2652P / CC1352P2          |
 | custom_firmware_url | Direct link to a `.zip`, replaces the built-in build         |
+| backup_before_flash | Back up the coordinator network first (default on)           |
 | detect_only         | Only report the chip type, nothing is flashed                |
 | baudrate (optional) | Default 500000; use 115200 for modules wired to a UART       |
 | write_ieee          | Write a custom IEEE address while flashing                   |
