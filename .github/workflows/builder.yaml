@@ -10,9 +10,11 @@ on:
   push:
     branches:
       - main
+      - beta
   pull_request:
     branches:
       - main
+      - beta
 
 jobs:
   init:
@@ -21,6 +23,7 @@ jobs:
     outputs:
       matrix: ${{ steps.changed_addons.outputs.matrix }}
       changed: ${{ steps.changed_addons.outputs.changed }}
+      addons: ${{ steps.changed_addons.outputs.addons }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,6 +88,7 @@ jobs:
               done
             done
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "addons=${changed_addons[*]}" >> "$GITHUB_OUTPUT"
             echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
           else
             echo "No add-on had any monitored files changed (${MONITORED_FILES})"
@@ -119,23 +123,29 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
+      - name: Decide what to publish
+        id: plan
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: .github/scripts/publish-plan.sh "${VERSION}" "${EVENT_NAME}" "${BRANCH}" >> "$GITHUB_OUTPUT"
+
       - name: Build ${{ matrix.addon }} add-on
         uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           arch: ${{ matrix.arch }}
           context: ./${{ matrix.addon }}
           image: ${{ matrix.image }}
-          image-tags: |
-            ${{ steps.version.outputs.version }}
-            latest
+          image-tags: ${{ steps.plan.outputs.tags }}
           version: ${{ steps.version.outputs.version }}
           cache-gha-scope: ${{ matrix.addon }}-${{ matrix.arch }}
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
-          # Only publish and sign from pushes to main; pull requests just build
-          push: ${{ github.event_name == 'push' }}
+          # Publish and sign from pushes only: stable from main, beta from beta
+          push: ${{ steps.plan.outputs.publish }}
           # Pull requests load the image locally for the smoke test below
           load: ${{ github.event_name == 'pull_request' }}
-          cosign: ${{ github.event_name == 'push' }}
+          cosign: ${{ steps.plan.outputs.publish }}
 
       - name: Check that the tool starts
         if: github.event_name == 'pull_request'
@@ -155,10 +165,36 @@ jobs:
           esac
           docker run --rm --entrypoint "${command[0]}" "${IMAGE}" "${command[@]:1}"
 
+  release:
+    name: Create releases
+    needs: [init, build]
+    if: github.event_name == 'push' && needs.init.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tag and release the published versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ADDONS: ${{ needs.init.outputs.addons }}
+          BRANCH: ${{ github.ref_name }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          for addon in ${ADDONS}; do
+            version=$(sed -n 's/^version: *//p' "${addon}/config.yaml" | head -n1 | tr -d "\"' ")
+            plan=$(.github/scripts/publish-plan.sh "${version}" push "${BRANCH}")
+            if grep -qx "publish=true" <<< "${plan}"; then
+              .github/scripts/create-release.sh "${addon}" "${COMMIT}"
+            fi
+          done
+
   # Branch protection requires this job: it always reports, whatever was skipped
   result:
     name: Builder result
-    needs: [init, build]
+    needs: [init, build, release]
     if: always()
     runs-on: ubuntu-latest
     steps:
