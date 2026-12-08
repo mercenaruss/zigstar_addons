@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0b1
+
+Beta, not yet tested with a Silicon Labs radio.
+
+- Update universal-silabs-flasher from 0.0.13 to 1.3.0
+- `write_ieee` now stores the address in rewritable memory. With firmware that does not support this, it stops instead of writing the address permanently
+
 ## 0.1.5
 
 - Remove the deprecation warning shown by s6-overlay at start
