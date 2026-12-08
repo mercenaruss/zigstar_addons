@@ -61,3 +61,25 @@ People helping to keep the show on the road - **developers and contributors**:
 
 [aarch64-shield]: https://img.shields.io/badge/aarch64-yes-green.svg
 [amd64-shield]: https://img.shields.io/badge/amd64-yes-green.svg
+
+## Releases and beta testing
+
+Every published version is tagged and listed under
+[Releases](https://github.com/mercenaruss/zigstar_addons/releases).
+
+To try changes before they reach everyone, add this second repository to the add-on store:
+
+```txt
+https://github.com/mercenaruss/zigstar_addons#beta
+```
+
+Beta versions look like `1.2.3b1`. They appear as separate add-ons with their own settings, so
+install only the one you want to test, and never run the stable and beta copy against the same
+radio at once.
+
+### For maintainers
+
+- Put a change on `beta` with a version such as `0.9.0b1`. Only beta versions are published from it.
+- To release it, open a pull request to `main` with the final version number. Beta version numbers
+  are rejected on `main`.
+- Bring `beta` up to date from `main` by merging `main` into it. This publishes nothing.
