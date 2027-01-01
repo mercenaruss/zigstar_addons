@@ -27,7 +27,7 @@ jobs:
 
       - name: 🔍 Find add-on directories
         id: addons
-        uses: home-assistant/actions/helpers/find-addons@9e9565e68f5a70d874202871f4c4064d23814235 # master
+        uses: home-assistant/actions/helpers/find-addons@edeabbe599813c3fe3fedaca2291cb63968e4311 # master
 
   lint:
     name: Lint add-on ${{ matrix.path }}
